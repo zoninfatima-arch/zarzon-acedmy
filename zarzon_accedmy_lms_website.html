@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZARZON ACCEDMY - Skill Development</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+    }
+
+    header {
+      background: #0a2540;
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    nav button {
+      margin-left: 10px;
+      padding: 8px 15px;
+      border: none;
+      background: #1e90ff;
+      color: white;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .container {
+      padding: 30px;
+    }
+
+    .hidden { display: none; }
+
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+    }
+
+    .btn {
+      background: #1e90ff;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .course {
+      border-bottom: 1px solid #ddd;
+      padding: 10px 0;
+    }
+
+    footer {
+      background: #0a2540;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ZARZON ACCEDMY</h1>
+  <nav>
+    <button onclick="showSection('login')">Login</button>
+    <button onclick="showSection('signup')">Create Account</button>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- Login -->
+  <div id="login" class="card">
+    <h2>Login</h2>
+    <input type="text" id="loginUser" placeholder="Username" />
+    <input type="password" id="loginPass" placeholder="Password" />
+    <button class="btn" onclick="login()">Login</button>
+  </div>
+
+  <!-- Signup -->
+  <div id="signup" class="card hidden">
+    <h2>Create Account</h2>
+    <input type="text" id="signupUser" placeholder="Username" />
+    <input type="password" id="signupPass" placeholder="Password" />
+    <button class="btn" onclick="signup()">Create Account</button>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="hidden">
+
+    <div class="card">
+      <h2>Available Courses</h2>
+      <div class="course">Graphic Designing <button class="btn" onclick="enroll('Graphic Designing')">Enroll</button></div>
+      <div class="course">Web Development <button class="btn" onclick="enroll('Web Development')">Enroll</button></div>
+      <div class="course">Digital Marketing <button class="btn" onclick="enroll('Digital Marketing')">Enroll</button></div>
+      <div class="course">English Language <button class="btn" onclick="enroll('English Language')">Enroll</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Payment Method</h2>
+      <select id="paymentMethod">
+        <option>EasyPaisa</option>
+        <option>JazzCash</option>
+        <option>Bank Transfer</option>
+      </select>
+      <button class="btn" onclick="payNow()">Pay Now</button>
+      <p id="paymentStatus"></p>
+    </div>
+
+    <div class="card">
+      <h2>Progress</h2>
+      <p id="progressText">No course enrolled.</p>
+      <button class="btn" onclick="completeCourse()">Mark as Completed</button>
+    </div>
+
+    <div class="card">
+      <h2>Certificate</h2>
+      <p id="certificateText">Complete a course to get certificate.</p>
+      <button class="btn" onclick="generateCertificate()">Get Certificate</button>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 ZARZON ACCEDMY - Skill Development Platform</p>
+</footer>
+
+<script>
+  let currentUser = null;
+  let enrolledCourse = null;
+  let completed = false;
+
+  function showSection(id) {
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('signup').classList.add('hidden');
+    document.getElementById('dashboard').classList.add('hidden');
+
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function signup() {
+    const user = document.getElementById('signupUser').value;
+    const pass = document.getElementById('signupPass').value;
+
+    if (!user || !pass) return alert('Enter username & password');
+
+    localStorage.setItem('user', user);
+    localStorage.setItem('pass', pass);
+    alert('Account created successfully!');
+    showSection('login');
+  }
+
+  function login() {
+    const user = document.getElementById('loginUser').value;
+    const pass = document.getElementById('loginPass').value;
+
+    if (user === localStorage.getItem('user') && pass === localStorage.getItem('pass')) {
+      currentUser = user;
+      showSection('dashboard');
+    } else {
+      alert('Invalid login');
+    }
+  }
+
+  function enroll(course) {
+    enrolledCourse = course;
+    completed = false;
+    document.getElementById('progressText').innerText = 'Enrolled in ' + course + '. Progress: 0%';
+    document.getElementById('certificateText').innerText = 'Complete course to get certificate.';
+  }
+
+  function payNow() {
+    const method = document.getElementById('paymentMethod').value;
+    document.getElementById('paymentStatus').innerText = 'Payment successful via ' + method;
+  }
+
+  function completeCourse() {
+    if (!enrolledCourse) return alert('Enroll in a course first');
+    completed = true;
+    document.getElementById('progressText').innerText = enrolledCourse + ' completed 100%';
+  }
+
+  function generateCertificate() {
+    if (!completed) return alert('Complete the course first');
+
+    document.getElementById('certificateText').innerHTML = `
+      🎓 Certificate of Completion<br><br>
+      This certifies that <b>${currentUser}</b><br>
+      has successfully completed the course<br>
+      <b>${enrolledCourse}</b><br><br>
+      Issued by <b>ZARZON ACCEDMY</b>
+    `;
+  }
+</script>
+
+</body>
+</html>
